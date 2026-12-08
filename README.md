@@ -1,4 +1,5 @@
 # binary-stigmergy
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24974458.svg)](https://doi.org/10.5281/zenodo.24974458)
 
 **Coordinate thousands of distributed agents with 1 byte per cell.**
 
@@ -114,6 +115,22 @@ Answer: **one byte, three bitwise operations, and time.**
 - Public endpoints need rate limiting in production
 - Emergent behavior requires tuning (thresholds, decay rates) - emergence is not determinism
 
+## Citation
+
+If you use this work, please cite:
+
+> Sopyan, A. (2026). *Binary Stigmergy: Coordinating Distributed Agents with a Single Byte*. Zenodo. https://doi.org/10.5281/zenodo.24974458
+
+``bibtex
+@article{sopyan2026binarystigmergy,
+  title     = {Binary Stigmergy: Coordinating Distributed Agents with a Single Byte},
+  author    = {Sopyan, Adiguna},
+  year      = {2026},
+  publisher = {Zenodo},
+  doi       = {10.5281/zenodo.24974458},
+  url       = {https://doi.org/10.5281/zenodo.24974458}
+}
+
 ## License
 
 MIT - use it, fork it, build swarms.
@@ -128,22 +145,22 @@ Beyond pure coordination, this repo includes a **real workload implementation**:
 
 ### How it works
 
-1. Client submits task: `POST /task/submit {image_url, width}`
+1. Client submits task: POST /task/submit {image_url, width}
 2. Worker deposits ATTRACT feromon automatically
 3. Agents sense -> claim -> resize image with Pillow -> complete -> reinforce
 4. When queue empties, feromon evaporates -> agents go idle
 
 ### Files
 
-- `worker/pheromone-task.js` - Worker with task queue endpoints (submit/claim/complete)
-- `task_agent.py` - Reference agent with real image resize workload
-- `demo.sh` - One-command demo: seed tasks + run agent
+- worker/pheromone-task.js - Worker with task queue endpoints (submit/claim/complete)
+- task_agent.py - Reference agent with real image resize workload
+- demo.sh - One-command demo: seed tasks + run agent
 
 ### Run the demo
 
-```bash
+bash
 chmod +x demo.sh
 ./demo.sh https://your-worker.workers.dev
-```
+
 
 No Redis. No RabbitMQ. No broker. Just feromon bytes and HTTP.
