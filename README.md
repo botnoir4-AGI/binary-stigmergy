@@ -1,0 +1,123 @@
+# binary-stigmergy
+
+**Coordinate thousands of distributed agents with 1 byte per cell.**
+
+No floats. No locks. No central controller. No direct agent-to-agent communication.
+Just bitwise operations on a shared byte - the digital equivalent of ant pheromone trails.
+
+> *Stigmergy* (Greek: stigma + ergon): coordination through the environment.
+> Ants don't talk. They leave chemical traces. Other ants read them. Intelligence emerges.
+
+## The Pheromone Byte
+
+Every coordination signal fits in **8 bits**:
+
+```
+ bit:  7  6 | 5  4  3 | 2  1  0
+      TYPE  | INTENSITY |  TTL
+```
+
+| Field | Bits | Values | Meaning |
+|-------|------|--------|---------|
+| TYPE | 7:6 | `00` ATTRACT / `01` REPEL / `10` LOCK / `11` DECAY | Signal semantics |
+| INTENSITY | 5:3 | 0-7 | Signal strength (action threshold >= 2) |
+| TTL | 2:0 | 0-7 | Time-to-live, halves on every read (evaporation) |
+
+Example: `0x2F` = `0b00101111` -> ATTRACT, intensity 5, TTL 7.
+
+## Core Operations (all O(1), pure bitwise)
+
+```python
+deposit_attract = current | new_signal   # OR merge - signals accumulate
+repel_dominates = new_signal             # REPEL overwrites everything
+evaporate       = ttl >> 1               # right shift = exponential decay
+sense_action    = (tp == ATTRACT) and ((byte >> 3) & 7) >= 2
+wipe            = byte if ttl > 0 else 0 # zero TTL = cell self-cleans
+```
+
+**Why this matters:**
+- **No garbage collector** - stale signals evaporate automatically
+- **No race conditions** - OR/AND merges are commutative; atomic at hardware level (`LOCK OR` on x86)
+- **No coordinator** - agents only touch their local cell; global behavior emerges
+- **Self-healing routing** - failed paths stop being reinforced -> TTL expires -> swarm abandons them
+
+## Architecture
+
+```
+        +------------------------------+
+        |   Shared Pheromone Store     |
+        |   (Cloudflare KV, <50ms)     |
+        +---+--------+--------+--------+
+            |        |        |
+       +----v--+ +---v---+ +--v----+
+       |Agent 0| |Agent 1| |Agent N|  independent workers
+       |sense  | |sense  | |sense  |  (GitHub Actions, cron,
+       |act    | |act    | |act    |   IoT - anything with HTTP)
+       |deposit| |deposit| |deposit|
+       +-------+ +-------+ +-------+
+```
+
+Agents never communicate directly. Coordination cost: **1 byte read + 1 byte write per cycle**, regardless of swarm size.
+
+## Verified Results
+
+Live proof-of-concept (December 2026):
+
+| Test | Result |
+|------|--------|
+| Deposit `0x2F` (ATTRACT/5/7) | stored correctly |
+| Sense after deposit | returned `0x2B` - TTL evaporated 7->3, action=true |
+| Agent task execution | sense -> act -> reinforce loop confirmed |
+| 5 parallel agents x 3 cycles (GitHub Actions matrix) | 5/5 success, positive feedback observed |
+| Evaporation to zero | cell auto-deleted, state self-cleaned |
+
+## Quick Start
+
+### 1. Deploy the Worker (Cloudflare free tier)
+
+See [`worker/pheromone.js`](worker/pheromone.js). Bind a KV namespace as `PHEROMONE_KV`.
+
+### 2. Deposit a signal
+
+```bash
+curl -X POST https://YOUR-WORKER.workers.dev/deposit -H "Content-Type: application/json" -d '{"cell_id":"task_queue","value":47}'
+```
+
+### 3. Run an agent
+
+```bash
+python agent.py --base-url https://YOUR-WORKER.workers.dev --cell task_queue --cycles 10
+```
+
+The agent loops: **sense -> if action -> do work -> reinforce**. When nobody reinforces, the trail dies. That's the whole protocol.
+
+## Use Cases
+
+- **Distributed task queues** without brokers (Redis/RabbitMQ-free)
+- **Adaptive mesh routing** - health-based path selection via pheromone gradients
+- **Swarm robotics / IoT coordination** on devices too small for consensus protocols
+- **Load shedding** - REPEL signals mark saturated endpoints
+- **Educational** - simplest possible demonstration of emergent coordination
+
+## Design Philosophy
+
+Most distributed coordination reaches for heavyweight tools: consensus algorithms, message brokers, distributed locks. Ants solved coordination 100 million years ago with chemistry and evaporation.
+
+This project asks: *what is the minimum viable coordination primitive?*
+
+Answer: **one byte, three bitwise operations, and time.**
+
+## Limitations (honest ones)
+
+- KV stores are eventually consistent - fine for stigmergy (approximate signals), wrong for banking
+- 8 intensity levels is coarse - by design; pheromones are gradients, not measurements
+- Public endpoints need rate limiting in production
+- Emergent behavior requires tuning (thresholds, decay rates) - emergence is not determinism
+
+## License
+
+MIT - use it, fork it, build swarms.
+
+---
+
+*Built as an experiment in minimal distributed intelligence. If you find it interesting, a star helps others discover it.*
