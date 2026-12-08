@@ -42,7 +42,7 @@ def main():
             ok = do_work(agent_id)
             if ok:
                 d = deposit(args.base_url, args.cell, 0x2F)  # ATTRACT int=5 ttl=7
-                print(f"[{agent_id}] cycle {c}: TASK_EXECUTED reinforce={d.get(chr(39)+chr(39)) if False else d.get('status')}")
+                print(f"[{agent_id}] cycle {c}: TASK_EXECUTED reinforce={d.get('status')}")
         else:
             print(f"[{agent_id}] cycle {c}: IDLE ttl={s.get('ttl',0)} int={s.get('intensity',0)}")
         time.sleep(args.interval)
