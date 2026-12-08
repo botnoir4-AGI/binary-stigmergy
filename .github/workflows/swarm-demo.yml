@@ -1,0 +1,35 @@
+name: Stigmergy Swarm Demo
+on:
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: 'Your deployed worker URL'
+        required: true
+      cell_id:
+        description: 'Pheromone cell ID'
+        default: 'task_queue'
+      cycles:
+        description: 'Cycles per agent'
+        default: '3'
+
+jobs:
+  swarm:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        agent: [0, 1, 2, 3, 4]
+      max-parallel: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Seed pheromone (agent 0 only)
+        if: matrix.agent == 0
+        run: |
+          curl -s -X POST "${{ github.event.inputs.base_url }}/deposit" \
+            -H "Content-Type: application/json" \
+            -d '{"cell_id":"${{ github.event.inputs.cell_id }}","value":47}'
+      - name: Run agent
+        run: |
+          python3 agent.py \
+            --base-url "${{ github.event.inputs.base_url }}" \
+            --cell "${{ github.event.inputs.cell_id }}" \
+            --cycles ${{ github.event.inputs.cycles }}
