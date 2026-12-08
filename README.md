@@ -121,3 +121,29 @@ MIT - use it, fork it, build swarms.
 ---
 
 *Built as an experiment in minimal distributed intelligence. If you find it interesting, a star helps others discover it.*
+
+## Task Queue (v1.1)
+
+Beyond pure coordination, this repo includes a **real workload implementation**: distributed image resizing via stigmergy.
+
+### How it works
+
+1. Client submits task: `POST /task/submit {image_url, width}`
+2. Worker deposits ATTRACT feromon automatically
+3. Agents sense -> claim -> resize image with Pillow -> complete -> reinforce
+4. When queue empties, feromon evaporates -> agents go idle
+
+### Files
+
+- `worker/pheromone-task.js` - Worker with task queue endpoints (submit/claim/complete)
+- `task_agent.py` - Reference agent with real image resize workload
+- `demo.sh` - One-command demo: seed tasks + run agent
+
+### Run the demo
+
+```bash
+chmod +x demo.sh
+./demo.sh https://your-worker.workers.dev
+```
+
+No Redis. No RabbitMQ. No broker. Just feromon bytes and HTTP.
