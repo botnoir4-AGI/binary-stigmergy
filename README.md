@@ -121,7 +121,7 @@ If you use this work, please cite:
 
 > Sopyan, A. (2026). *Binary Stigmergy: Coordinating Distributed Agents with a Single Byte*. Zenodo. https://doi.org/10.5281/zenodo.24974458
 
-``bibtex
+```bibtex
 @article{sopyan2026binarystigmergy,
   title     = {Binary Stigmergy: Coordinating Distributed Agents with a Single Byte},
   author    = {Sopyan, Adiguna},
@@ -130,6 +130,7 @@ If you use this work, please cite:
   doi       = {10.5281/zenodo.24974458},
   url       = {https://doi.org/10.5281/zenodo.24974458}
 }
+```
 
 ## License
 
@@ -158,7 +159,7 @@ Beyond pure coordination, this repo includes a **real workload implementation**:
 
 ### Run the demo
 
-bash
+```bash
 chmod +x demo.sh
 ./demo.sh https://your-worker.workers.dev
 
@@ -212,7 +213,7 @@ ORCID: [0009-0003-3542-1948](https://orcid.org/0009-0003-3542-1948)
 
 ## Citation
 
-```bibtex
+````bibtex
 @dataset{sopyan_2026_stigmergy_latency,
   author    = {Sopyan, Adiguna},
   title     = {Binary Stigmergy vs Apache Kafka: Measured Coordination Latency
