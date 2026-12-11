@@ -164,3 +164,69 @@ chmod +x demo.sh
 
 
 No Redis. No RabbitMQ. No broker. Just feromon bytes and HTTP.
+
+
+---
+
+## Measured Performance
+
+Latency benchmark executed on commodity x86-64 hardware (Windows 11, AMD64), December 2026.
+
+| Coordination substrate | p50 | p95 | n |
+|---|---|---|---|
+| Local shared-memory signal (write+read) | **1.6 us** | 4.1 us | 1000 |
+| Cloudflare KV write (full HTTPS RTT) | 379.5 ms | 666.0 ms | 100 |
+| Cloudflare KV read (full HTTPS RTT) | 374.6 ms | 485.6 ms | 100 |
+
+Local stigmergic signal propagation is roughly **625x-6250x faster** than typical
+single-broker Kafka produce latency (1-10 ms, published literature range).
+
+### Methodology limitations (stated explicitly)
+
+- Kafka figures are literature ranges, **not** a locally measured Kafka instance.
+- The local benchmark measures in-process dict write+read, **not** cross-process IPC.
+- CF KV figures include full HTTPS round-trip from a residential connection.
+- No throughput-ceiling test was performed; latency distribution only.
+- Single hardware sample; no cross-platform replication.
+
+Full dataset, methodology, and Ed25519 signature:
+**DOI [10.5281/zenodo.25082100](https://doi.org/10.5281/zenodo.25082100)**
+
+---
+
+## Related publications
+
+| Work | DOI |
+|---|---|
+| Binary Stigmergy: Coordinating Distributed Agents with a Single Byte | [10.5281/zenodo.24974458](https://doi.org/10.5281/zenodo.24974458) |
+| Binary Stigmergy vs Apache Kafka: Measured Coordination Latency | [10.5281/zenodo.25082100](https://doi.org/10.5281/zenodo.25082100) |
+| AUTARCH: Autopoietic Teleological Architecture (VSM) | [10.5281/zenodo.24984704](https://doi.org/10.5281/zenodo.24984704) |
+| ARTEX Framework: Post-Mortem & Defensive Architecture | [10.5281/zenodo.25039616](https://doi.org/10.5281/zenodo.25039616) |
+| The Sovereign AI Illusion: Infrastructure vs Epistemic Sovereignty | [10.5281/zenodo.25034649](https://doi.org/10.5281/zenodo.25034649) |
+| NSHE: Sovereign Cognitive Entity - Proof of Existence | [10.5281/zenodo.23200580](https://doi.org/10.5281/zenodo.23200580) |
+
+## Author
+
+**Adiguna Sopyan** - Independent Researcher
+ORCID: [0009-0003-3542-1948](https://orcid.org/0009-0003-3542-1948)
+
+## Citation
+
+```bibtex
+@dataset{sopyan_2026_stigmergy_latency,
+  author    = {Sopyan, Adiguna},
+  title     = {Binary Stigmergy vs Apache Kafka: Measured Coordination Latency
+               on Commodity Sovereign Hardware},
+  year      = {2026},
+  publisher = {Zenodo},
+  doi       = {10.5281/zenodo.25082100},
+  url       = {https://doi.org/10.5281/zenodo.25082100}
+}
+```
+
+## License scope
+
+MIT applies to the reference implementation in this repository.
+The benchmark dataset is licensed CC-BY-NC-SA-4.0 (see DOI record).
+Production-grade implementation, platform-specific tuning, and failure-recovery
+logic are not included in this repository.
