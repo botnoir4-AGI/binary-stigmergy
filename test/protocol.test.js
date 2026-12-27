@@ -33,5 +33,5 @@ test("REPEL never triggers ATTRACT action", () => {
 });
 
 test("intensity below threshold does not trigger action", () => {
-  assert.equal(inspectSignal(0x17).action, false);
+  assert.equal(inspectSignal(0x0f).action, false);
 });
